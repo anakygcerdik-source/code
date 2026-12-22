@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year</title>
+<meta name="claude:search" content="Laman ucapan Tahun Baru berwarna merah jambu pastel dengan tiga halaman: halaman pertama ada ucapan besar dan bunga api beranimasi, halaman kedua ada mesej, halaman ketiga ada tempat video dan tiga bingkai gambar. Dibuat untuk dibuka di telefon.">
+<meta name="theme-color" content="#ffe4ec">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --bg: #ffe4ec; --bg2: #ffc9da; --ink: #5a2140; --soft: #8a4a68;
+    --rose: #f08cae; --gold: #e9b44c; --card: #fff7f9; --line: #e9a5bf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #2a1424; --bg2: #3d1b33; --ink: #ffe4ec; --soft: #e8b7cb; --card: #3a2032; --line: #8a4a68;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #2a1424; --bg2: #3d1b33; --ink: #ffe4ec; --soft: #e8b7cb; --card: #3a2032; --line: #8a4a68;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100%;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 500;
+    text-align: center;
+    overflow-x: hidden;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .page {
+    display: none; position: relative; z-index: 1;
+    min-height: 100vh; min-height: 100svh;
+    max-width: 480px; margin: 0 auto; padding: 48px 24px 40px;
+    flex-direction: column; align-items: center;
+  }
+  .page.active { display: flex; }
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; }
+  h1 {
+    font-family: "Dancing Script", cursive; font-weight: 700;
+    font-size: clamp(2.8rem, 15vw, 4.6rem); line-height: 1.05;
+    color: var(--ink); text-shadow: 0 2px 0 var(--bg);
+  }
+  h1 em { font-style: normal; color: var(--rose); display: block; }
+  h2 { font-family: "Dancing Script", cursive; font-size: 2.4rem; margin-bottom: 18px; }
+  .card { background: var(--card); border-radius: 22px; padding: 20px; text-align: left; line-height: 1.7; border-left: 5px solid var(--rose); }
+  button {
+    font: inherit; font-weight: 600; font-size: 1.1rem;
+    min-height: 52px; padding: 0 32px; margin-top: 28px; border: 0; border-radius: 999px;
+    background: var(--rose); color: #3a0f26; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .page.active > * { animation: fadein 1.4s ease both; }
+  .page.active > *:nth-child(2) { animation-delay: .6s; }
+  .page.active > *:nth-child(3) { animation-delay: 1.2s; }
+  .page.first.active > * { animation-duration: 2.6s; animation-delay: .6s; }
+  .page.first.active > *:nth-child(2) { animation-delay: 1.8s; }
+  @media (prefers-reduced-motion: reduce) { .page.active > * { animation: none; } }
+  .hint { font-size: .9rem; color: var(--soft); margin: 0 auto 30px; max-width: 30ch; line-height: 1.5; }
+  #bookwrap { touch-action: pan-y; user-select: none; -webkit-user-select: none; padding: 12px; }
+  .tilt { transform: rotate(-6deg); width: 100%; max-width: 340px; margin: 0 auto; }
+  .book { position: relative; width: 100%; aspect-ratio: 17 / 12; perspective: 1400px; }
+  .cover { position: absolute; inset: -9px; z-index: 0; background: var(--rose); border-radius: 10px; box-shadow: 0 16px 26px rgba(90, 33, 64, .3); }
+  .base, .leaf { position: absolute; top: 0; height: 100%; width: 50%; }
+  .base { z-index: 1; display: flex; align-items: center; justify-content: center; color: var(--rose); font-size: 2rem; }
+  .lbase { left: 0; border-radius: 6px 0 0 6px; background: linear-gradient(270deg, rgba(0,0,0,.1), rgba(0,0,0,0) 14%), var(--card); }
+  .rbase { left: 50%; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, rgba(0,0,0,.1), rgba(0,0,0,0) 14%), var(--card); }
+  .leaf { left: 50%; transform-origin: left center; transform-style: preserve-3d; transition: transform .8s ease; }
+  .leaf.flipped { transform: rotateY(-180deg); }
+  .face {
+    position: absolute; inset: 0; overflow: hidden; color: var(--ink);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    font-size: .68rem; line-height: 1.55; text-align: left; padding: 12px 12px 12px 16px;
+  }
+  .front { border-radius: 0 6px 6px 0; background: linear-gradient(90deg, rgba(0,0,0,.1), rgba(0,0,0,0) 14%), var(--card); }
+  .backside { transform: rotateY(180deg); border-radius: 6px 0 0 6px; padding: 12px 16px 12px 12px; background: linear-gradient(270deg, rgba(0,0,0,.1), rgba(0,0,0,0) 14%), var(--card); }
+  @media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }
+  #music {
+    position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px; z-index: 10;
+    width: 48px; height: 48px; min-height: 48px; padding: 0; margin: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 50%;
+  }
+  #music .waves { display: none; }
+  #music.on .waves { display: inline; }
+  #music .cross { display: inline; }
+  #music.on .cross { display: none; }
+  .gate { width: 100%; margin-top: 24px; }
+  .gate label { display: block; margin-bottom: 8px; color: var(--soft); }
+  .gate input {
+    font: inherit; width: 100%; max-width: 320px; min-height: 50px; padding: 0 18px;
+    border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); text-align: center;
+  }
+  .gate input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #err { min-height: 1.5em; margin-top: 8px; color: var(--rose); font-weight: 600; }
+  button.back {
+    align-self: flex-start; min-height: 44px; margin: 0 0 12px; padding: 0 20px;
+    font-size: 1rem; background: var(--card); color: var(--ink); border: 2px solid var(--line);
+  }
+  .video {
+    width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; background: var(--card);
+    border: 2px dashed var(--line); overflow: hidden;
+  }
+  .video video { width: 100%; height: 100%; display: block; background: #000; }
+  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 14px; }
+  .frame { aspect-ratio: 3 / 4; border-radius: 14px; background: var(--card); border: 2px dashed var(--line); overflow: hidden; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<button type="button" id="music" aria-label="Muzik" aria-pressed="false">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>
+    <g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g>
+    <g class="cross"><path d="M16 9l6 6M22 9l-6 6"/></g>
+  </svg>
+</button>
+
+<section class="page" id="wish">
+  <div class="grow"><h1>HAPPY<em>NEW YEAR</em>SAYANGG</h1></div>
+  <button type="button" data-go="kunci">jom tgk page sebelah</button>
+</section>
+
+<section class="page" id="kunci">
+  <button type="button" class="back" data-go="wish">← back</button>
+  <div class="grow">
+    <div class="gate">
+      <label for="pw" style="font-size:1.3rem">taip sayang denial dulu</label>
+      <input id="pw" type="text" placeholder="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p id="err" role="status"></p>
+    </div>
+  </div>
+  <button type="button" id="next">masuk</button>
+</section>
+
+<section class="page" id="mesej">
+  <button type="button" class="back" data-go="wish">← back</button>
+  <div class="grow">
+    <p class="hint">seret ke kiri untuk buka muka surat seterusnya, seret ke kanan untuk buka muka surat sebelumnya</p>
+    <div id="bookwrap">
+      <div class="tilt"><div class="book">
+        <div class="cover"></div>
+        <div class="base lbase">♥</div>
+        <div class="base rbase">♥</div>
+        <div class="leaf">
+          <div class="face front"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p></div>
+          <div class="face backside"><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p></div>
+        </div>
+        <div class="leaf">
+          <div class="face front"><p>Sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus, nulla gravida orci a odio.</p></div>
+          <div class="face backside"><p>Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida.</p></div>
+        </div>
+        <div class="leaf">
+          <div class="face front"><p>Praesent blandit laoreet nibh. Fusce convallis metus id felis luctus adipiscing. Pellentesque egestas, neque sit amet convallis pulvinar.</p></div>
+          <div class="face backside"><p>Justo nibh rhoncus nisl, nec viverra metus leo non lorem. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae.</p></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <button type="button" data-go="video">ada lagi la</button>
+</section>
+
+<section class="page" id="video">
+  <button type="button" class="back" data-go="mesej">← back</button>
+  <div class="grow">
+    <div class="video" id="vbox" aria-label="Tempat video"></div>
+    <div class="frames" aria-label="Tiga bingkai gambar">
+      <div class="frame"></div><div class="frame"></div><div class="frame"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  var pages = ['wish', 'kunci', 'mesej', 'video'];
+  var unlocked = false;
+  function route() {
+    var id = location.hash.replace('#', '');
+    if (pages.indexOf(id) < 0 || (!unlocked && id !== 'wish' && id !== 'kunci')) id = 'wish';
+    pages.forEach(function (p) { document.getElementById(p).classList.toggle('active', p === id); });
+    window.scrollTo(0, 0);
+    if (id !== 'wish') document.getElementById('wish').classList.remove('first');
+    fireworks(id === 'wish');
+  }
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { location.hash = b.getAttribute('data-go'); });
+  });
+  addEventListener('hashchange', route);
+
+  function tryUnlock() {
+    var v = document.getElementById('pw').value.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (v === 'sayang denial') {
+      unlocked = true;
+      document.getElementById('err').textContent = '';
+      location.hash = 'mesej';
+      route();
+    } else {
+      document.getElementById('err').textContent = 'salah laa, nak kena dia ni';
+    }
+  }
+  document.getElementById('next').addEventListener('click', tryUnlock);
+  document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+
+  var cv = document.getElementById('fx'), cx = cv.getContext('2d'), parts = [], timer = null, raf = null;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() { cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  var cols = ['#f08cae', '#e9b44c', '#ffffff', '#ff7aa8', '#ffd6e4'];
+  function burst() {
+    var x = cv.width * (0.12 + Math.random() * 0.76), y = cv.height * (0.1 + Math.random() * 0.45);
+    for (var i = 0; i < 46; i++) {
+      var a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.5;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 35, c: cols[i % cols.length] });
+    }
+  }
+  function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life--;
+      cx.globalAlpha = Math.min(1, p.life / 40);
+      cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.6, 0, 6.283); cx.fill();
+    });
+    raf = (parts.length || timer) ? requestAnimationFrame(loop) : null;
+  }
+  function fireworks(on) {
+    if (still) return;
+    if (on && !timer) {
+      burst();
+      timer = setInterval(burst, 800);
+      if (!raf) loop();
+    } else if (!on && timer) {
+      clearInterval(timer); timer = null;
+    }
+  }
+  var leaves = Array.prototype.slice.call(document.querySelectorAll('.leaf')), cur = 0;
+  function setZ(i, flipped) { leaves[i].style.zIndex = flipped ? i + 2 : leaves.length - i + 1; }
+  leaves.forEach(function (l, i) { setZ(i, false); });
+  function turn(dir) {
+    var i;
+    if (dir > 0 && cur < leaves.length) {
+      i = cur; cur++;
+      leaves[i].style.zIndex = 20;
+      leaves[i].classList.add('flipped');
+      setTimeout(function () { setZ(i, true); }, 800);
+    } else if (dir < 0 && cur > 0) {
+      cur--; i = cur;
+      leaves[i].style.zIndex = 20;
+      leaves[i].classList.remove('flipped');
+      setTimeout(function () { setZ(i, false); }, 800);
+    }
+  }
+  var bw = document.getElementById('bookwrap'), sx = null;
+  bw.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+  bw.addEventListener('pointercancel', function () { sx = null; });
+  bw.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx; sx = null;
+    if (dx < -40) turn(1); else if (dx > 40) turn(-1);
+  });
+
+  var audio = new Audio('/_blob/7949c0370ec85274541b2a9968db8041');
+  audio.loop = true;
+  audio.preload = 'auto';
+  var musicOn = false, userSet = false;
+  var musicBtn = document.getElementById('music');
+  function setMusic(on, byUser) {
+    if (byUser) userSet = true;
+    musicOn = on;
+    if (on) {
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { musicOn = false; musicBtn.classList.remove('on'); musicBtn.setAttribute('aria-pressed', 'false'); });
+    } else {
+      audio.pause();
+    }
+    musicBtn.classList.toggle('on', on);
+    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  musicBtn.addEventListener('click', function (e) { e.stopPropagation(); setMusic(!musicOn, true); });
+  document.addEventListener('click', function () { if (!userSet && !musicOn) setMusic(true, false); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) audio.pause(); else if (musicOn) audio.play().catch(function () {});
+  });
+
+  var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  var timeout = new Promise(function (r) { setTimeout(r, 1500); });
+  function begin() {
+    setTimeout(function () {
+      document.getElementById('wish').classList.add('first');
+      route();
+    }, 800);
+  }
+  Promise.race([fontsReady, timeout]).then(function () {
+    if (document.hidden) {
+      addEventListener('visibilitychange', function f() {
+        if (!document.hidden) { removeEventListener('visibilitychange', f); begin(); }
+      });
+    } else {
+      begin();
+    }
+  });
+</script>
+</body>
+</html>
