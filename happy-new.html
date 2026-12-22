@@ -274,17 +274,17 @@
   audio.preload = 'auto';
   var musicOn = false, userSet = false;
   var musicBtn = document.getElementById('music');
+  
   function setMusic(on, byUser) {
-    if (byUser) userSet = true;
-    musicOn = on;
-    if (on) {
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { musicOn = false; musicBtn.classList.remove('on'); musicBtn.setAttribute('aria-pressed', 'false'); });
-    } else {
-      audio.pause();
-    }
-    musicBtn.classList.toggle('on', on);
-    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (byUser) userSet = true;
+  musicOn = on;
+  musicBtn.classList.toggle('on', on);
+  musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on) {
+    audio.play().catch(function (err) { console.log('Audio error:', err); });
+  } else {
+    audio.pause();
+  }
   }
   musicBtn.addEventListener('click', function (e) { e.stopPropagation(); setMusic(!musicOn, true); });
   document.addEventListener('click', function () { if (!userSet && !musicOn) setMusic(true, false); });
